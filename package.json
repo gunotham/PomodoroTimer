@@ -1,0 +1,13 @@
+{
+  "name": "pomodoro-timer",
+  "version": "1.0.0",
+  "description": "A Firefox browser extension that helps users manage their time using the Pomodoro Technique.",
+  "scripts": {
+    "dev": "web-ext run",
+    "lint": "web-ext lint",
+    "build": "web-ext build"
+  },
+  "devDependencies": {
+    "web-ext": "^10.0.0"
+  }
+}
