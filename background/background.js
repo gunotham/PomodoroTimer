@@ -4,15 +4,40 @@ let timerInterval = null;
 let state = {
   status: "idle",
   phase: "focus",
-  remainingSeconds: 1500,
+  remainingSeconds: 3,
   currentCycle: 1,
   totalCycles: 4,
   durations: {
-    focus: 1500,
-    shortBreak: 300,
-    longBreak: 900
+    focus: 3,
+    shortBreak: 3,
+    longBreak: 3
   }
 };
+
+function playDing() {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    // Create a pleasant, resonant bell tone
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 note
+    
+    // Volume envelope: sharp attack, smooth decay
+    gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 0.05);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+    
+    oscillator.start(audioCtx.currentTime);
+    oscillator.stop(audioCtx.currentTime + 1.5);
+  } catch (e) {
+    console.error("Audio play failed:", e);
+  }
+}
 
 function startTimer() {
   if (state.status === "running") return;
@@ -53,6 +78,8 @@ function resetTimer() {
 function onTimerEnd() {
   clearInterval(timerInterval);
   timerInterval = null;
+  
+  playDing(); // Play the sound when the timer finishes
   
   let notificationMessage = "";
 
